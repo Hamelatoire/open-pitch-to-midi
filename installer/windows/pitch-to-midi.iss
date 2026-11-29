@@ -18,8 +18,8 @@ AppId={{BA953A9D-C33B-470F-A540-13169C241C5B}
 AppName=Pitch to MIDI
 AppVersion={#AppVersion}
 AppPublisher=hamelatoire
-AppPublisherURL=https://github.com/Hamelatoire/open-pitch-to-midi
-AppSupportURL=https://github.com/Hamelatoire/open-pitch-to-midi/issues
+AppPublisherURL=https://github.com/hamelatoire-plugins/open-pitch-to-midi
+AppSupportURL=https://github.com/hamelatoire-plugins/open-pitch-to-midi/issues
 VersionInfoVersion={#AppVersion}
 ; The plugins go to the shared VST3 and CLAP folders. This folder only holds the uninstaller
 ; and the licence.

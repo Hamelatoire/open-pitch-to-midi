@@ -27,7 +27,7 @@ on Windows or the IAC Driver on macOS, and turn that port on as a MIDI input in 
 ## How it works
 
 `src/pitch.rs` finds the pitch with the McLeod Pitch Method, copied from
-[Open Guitar Tuner](https://github.com/Hamelatoire/open-guitar-tuner). The frame holds 2.5
+[Open Guitar Tuner](https://github.com/hamelatoire-plugins/open-guitar-tuner). The frame holds 2.5
 periods of the chosen range's lowest note, so a higher range means less latency.
 `src/analyzer.rs` measures it 400 times a second and finds plucks from the level.
 `src/tracker.rs` turns those readings into notes, and `src/lib.rs` sends them as MIDI with the
@@ -78,7 +78,7 @@ of the names to play through it, or to send the notes to it.
 ### Installing on Windows with the wizard
 
 Download `open-pitch-to-midi-<version>-windows-setup.exe` from the
-[latest release](https://github.com/Hamelatoire/open-pitch-to-midi/releases/latest) and run it.
+[latest release](https://github.com/hamelatoire-plugins/open-pitch-to-midi/releases/latest) and run it.
 It asks for administrator rights, then has a checkbox for each format: VST3 goes to
 `C:\Program Files\Common Files\VST3` and CLAP to `C:\Program Files\Common Files\CLAP`. Run it again
 to update. A host with the plugin loaded locks its file, so close your DAW first or let the wizard
@@ -111,7 +111,7 @@ converting audio never allocates.
 
 ## Releases
 
-To publish a [release](https://github.com/Hamelatoire/open-pitch-to-midi/releases), add a label to
+To publish a [release](https://github.com/hamelatoire-plugins/open-pitch-to-midi/releases), add a label to
 the pull request before merging it:
 
 | Label           | Example       |
