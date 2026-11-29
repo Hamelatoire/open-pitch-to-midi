@@ -1,5 +1,6 @@
-use nih_plug::prelude::*;
-use nih_plug_egui::EguiState;
+use nice_plug::midi::{Channel, Key, VoiceID};
+use nice_plug::prelude::*;
+use nice_plug_egui::EguiEditorState;
 use std::sync::atomic::{AtomicI32, Ordering};
 use std::sync::Arc;
 
@@ -31,17 +32,15 @@ pub struct Shared {
 
 pub struct PitchToMidi {
     params: Arc<PitchToMidiParams>,
+    editor_state: Arc<EguiEditorState>,
     shared: Arc<Shared>,
-    /// Created in `initialize()`, once the sample rate is known.
+    /// Created in `activate()`, once the sample rate is known.
     converter: Option<Converter>,
     out: MidiOut,
 }
 
 #[derive(Params)]
 pub struct PitchToMidiParams {
-    #[persist = "editor-state"]
-    editor_state: Arc<EguiState>,
-
     #[id = "range"]
     pub range: EnumParam<Range>,
 
@@ -79,7 +78,6 @@ pub struct PitchToMidiParams {
 impl Default for PitchToMidiParams {
     fn default() -> Self {
         Self {
-            editor_state: EguiState::from_size(480, 420),
             range: EnumParam::new("Range", Range::GuitarFromD2),
             gate: FloatParam::new(
                 "Gate",
@@ -115,6 +113,7 @@ impl Default for PitchToMidi {
     fn default() -> Self {
         Self {
             params: Arc::new(PitchToMidiParams::default()),
+            editor_state: editor::default_state(),
             shared: Arc::new(Shared {
                 heard: AtomicF32::new(-1.0),
                 sending: AtomicI32::new(NO_NOTE),
@@ -146,16 +145,24 @@ struct MidiOut {
     release_on_next_block: bool,
 }
 
+/// Sends an event to the host. A host whose event buffer is full drops it, as it would anyway.
+fn send(context: &mut impl ProcessContext<PitchToMidi>, event: NoteEvent<()>) {
+    let _ = context.try_send_event(event);
+}
+
 impl MidiOut {
     fn note_off(&mut self, timing: u32, context: &mut impl ProcessContext<PitchToMidi>) {
         if let Some((note, channel)) = self.sounding.take() {
-            context.send_event(NoteEvent::NoteOff {
-                timing,
-                voice_id: None,
-                channel,
-                note,
-                velocity: 0.0,
-            });
+            send(
+                context,
+                NoteEvent::NoteOff {
+                    timing,
+                    voice_id: VoiceID::Wildcard,
+                    channel: Channel::Number(channel),
+                    key: Key::Number(note),
+                    velocity: 0.0,
+                },
+            );
         }
     }
 
@@ -168,11 +175,14 @@ impl MidiOut {
     ) {
         if let Some((_, old)) = self.bend.filter(|(_, c)| *c != channel) {
             // The channel changed: leave the old one centred.
-            context.send_event(NoteEvent::MidiPitchBend {
-                timing,
-                channel: old,
-                value: BEND_CENTRE,
-            });
+            send(
+                context,
+                NoteEvent::MidiPitchBend {
+                    timing,
+                    channel: old,
+                    value: BEND_CENTRE,
+                },
+            );
             self.bend = None;
         }
         let current = self.bend.map_or(BEND_CENTRE, |(v, _)| v);
@@ -184,11 +194,14 @@ impl MidiOut {
         if unchanged {
             return;
         }
-        context.send_event(NoteEvent::MidiPitchBend {
-            timing,
-            channel,
-            value,
-        });
+        send(
+            context,
+            NoteEvent::MidiPitchBend {
+                timing,
+                channel,
+                value,
+            },
+        );
         self.bend = (value != BEND_CENTRE).then_some((value, channel));
     }
 
@@ -220,13 +233,16 @@ impl MidiOut {
                     let velocity = FIXED_VELOCITY + (velocity - FIXED_VELOCITY) * sense;
                     // The bend goes first, so the note starts at the right pitch.
                     self.send_bend(bend_value, channel, timing, context);
-                    context.send_event(NoteEvent::NoteOn {
-                        timing,
-                        voice_id: None,
-                        channel,
-                        note: out as u8,
-                        velocity,
-                    });
+                    send(
+                        context,
+                        NoteEvent::NoteOn {
+                            timing,
+                            voice_id: VoiceID::Wildcard,
+                            channel: Channel::Number(channel),
+                            key: Key::Number(out as u8),
+                            velocity,
+                        },
+                    );
                     self.sounding = Some((out as u8, channel));
                 }
             }
@@ -268,6 +284,7 @@ impl Plugin for PitchToMidi {
     const MIDI_OUTPUT: MidiConfig = MidiConfig::MidiCCs;
     const SAMPLE_ACCURATE_AUTOMATION: bool = false;
 
+    type Editor = editor::Editor;
     type SysExMessage = ();
     type BackgroundTask = ();
 
@@ -275,15 +292,15 @@ impl Plugin for PitchToMidi {
         self.params.clone()
     }
 
-    fn editor(&mut self, _async_executor: AsyncExecutor<Self>) -> Option<Box<dyn Editor>> {
-        editor::create(self.params.clone(), self.shared.clone())
+    fn editor(&mut self, _async_executor: AsyncExecutor<Self>) -> Option<Self::Editor> {
+        editor::create(self.editor_state.clone(), self.params.clone(), self.shared.clone())
     }
 
-    fn initialize(
+    fn activate(
         &mut self,
         _audio_io_layout: &AudioIOLayout,
         buffer_config: &BufferConfig,
-        _context: &mut impl InitContext<Self>,
+        _context: &mut impl ActivateContext<Self>,
     ) -> bool {
         self.converter = Some(Converter::new(buffer_config.sample_rate));
         true
@@ -382,5 +399,5 @@ impl Vst3Plugin for PitchToMidi {
         &[Vst3SubCategory::Fx, Vst3SubCategory::Tools];
 }
 
-nih_export_clap!(PitchToMidi);
-nih_export_vst3!(PitchToMidi);
+nice_export_clap!(PitchToMidi);
+nice_export_vst3!(PitchToMidi);

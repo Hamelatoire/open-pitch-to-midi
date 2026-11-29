@@ -1,9 +1,11 @@
 use crate::notes;
 use crate::{PitchToMidiParams, Shared, NO_NOTE};
-use nih_plug::prelude::*;
-use nih_plug_egui::create_egui_editor;
-use nih_plug_egui::egui::{self, Align2, Color32, FontId, Pos2, Rect, Sense, Stroke, Vec2};
-use nih_plug_egui::widgets::ParamSlider;
+use nice_plug::{context::gui::GuiContext, editor::dpi::LogicalSize, prelude::*};
+use nice_plug_egui::{
+    create_egui_editor, EguiEditor, EguiEditorState, EguiNiceSettings, NiceEguiApp, RepaintNotifier,
+};
+use egui::{self, Align2, Color32, FontId, Pos2, Rect, Sense, Stroke, Vec2};
+use nice_plug_egui::widgets::ParamSlider;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
@@ -16,34 +18,81 @@ const LABEL: Color32 = Color32::from_gray(160);
 /// The lowest level the meter shows.
 const METER_FLOOR_DB: f32 = -80.0;
 
-pub fn create(params: Arc<PitchToMidiParams>, shared: Arc<Shared>) -> Option<Box<dyn Editor>> {
-    create_egui_editor(
-        params.editor_state.clone(),
-        (),
-        |_, _| {},
-        move |ctx, setter, _| {
-            // The readouts follow the audio, so draw every frame.
-            ctx.request_repaint();
-            let heard = shared.heard.load(Ordering::Relaxed);
-            let sending = shared.sending.load(Ordering::Relaxed);
-            let level_db = shared.level_db.load(Ordering::Relaxed);
-            let frame_ms = shared.frame_seconds.load(Ordering::Relaxed) * 1000.0;
+const WINDOW_SIZE: LogicalSize<f32> = LogicalSize::new(480.0, 420.0);
 
-            egui::CentralPanel::default()
-                .frame(
-                    egui::Frame::default()
-                        .fill(Color32::from_gray(18))
-                        .inner_margin(14.0),
-                )
-                .show(ctx, |ui| {
-                    notes_display(ui, (heard >= 0.0).then_some(heard), sending);
-                    ui.add_space(8.0);
-                    level_meter(ui, level_db, params.gate.value());
-                    ui.add_space(12.0);
-                    controls(ui, setter, &params, frame_ms);
-                });
+pub type Editor = EguiEditor<PitchToMidiEditor>;
+
+pub fn default_state() -> Arc<EguiEditorState> {
+    EguiEditorState::from_size(WINDOW_SIZE, 1.0)
+}
+
+pub fn create(
+    editor_state: Arc<EguiEditorState>,
+    params: Arc<PitchToMidiParams>,
+    shared: Arc<Shared>,
+) -> Option<Editor> {
+    create_egui_editor(
+        editor_state,
+        RepaintNotifier::new(),
+        EguiNiceSettings::new().with_resize_hint(ResizeHint::non_resizable()),
+        PitchToMidiEditor {
+            params,
+            shared,
+            gui: None,
         },
     )
+}
+
+pub struct PitchToMidiEditor {
+    params: Arc<PitchToMidiParams>,
+    shared: Arc<Shared>,
+    /// Only set while the window is open.
+    gui: Option<GuiContext>,
+}
+
+impl NiceEguiApp for PitchToMidiEditor {
+    fn build(
+        &mut self,
+        _ctx: egui::Context,
+        gui: GuiContext,
+        _frame: &mut nice_plug_egui::Frame,
+    ) -> Result<(), nice_plug_egui::baseview::HandlerError> {
+        self.gui = Some(gui);
+        Ok(())
+    }
+
+    fn editor_closed(&mut self) {
+        self.gui = None;
+    }
+
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut nice_plug_egui::Frame) {
+        let Some(gui) = self.gui.as_ref() else {
+            return;
+        };
+        let setter = &gui.param_setter();
+        let (params, shared) = (&*self.params, &*self.shared);
+
+        // The readouts follow the audio, so draw every frame.
+        ui.ctx().request_repaint();
+        let heard = shared.heard.load(Ordering::Relaxed);
+        let sending = shared.sending.load(Ordering::Relaxed);
+        let level_db = shared.level_db.load(Ordering::Relaxed);
+        let frame_ms = shared.frame_seconds.load(Ordering::Relaxed) * 1000.0;
+
+        egui::CentralPanel::default()
+            .frame(
+                egui::Frame::default()
+                    .fill(Color32::from_gray(18))
+                    .inner_margin(14.0),
+            )
+            .show(ui, |ui| {
+                notes_display(ui, (heard >= 0.0).then_some(heard), sending);
+                ui.add_space(8.0);
+                level_meter(ui, level_db, params.gate.value());
+                ui.add_space(12.0);
+                controls(ui, setter, &params, frame_ms);
+            });
+    }
 }
 
 /// The note heard on the left and the note sent on the right.

@@ -239,7 +239,7 @@ mod no_allocations {
             })
             .collect();
 
-        let events = assert_no_alloc::assert_no_alloc(|| {
+        let events = nice_assert_no_alloc::assert_no_alloc(|| {
             let mut events = 0;
             for range in [Range::BassFromB0, Range::GuitarFromD2] {
                 for &s in &audio {

@@ -2,7 +2,7 @@
 
 A plugin that turns a guitar or bass into a MIDI controller. Put it on your instrument's track,
 and the notes you play come out as MIDI to drive a synth. It's in VST3 and CLAP formats, written
-in Rust with [nih-plug](https://github.com/robbert-vdh/nih-plug) and egui.
+in Rust with [nice-plug](https://codeberg.org/RustAudio/nice-plug) and egui.
 
 <img src="docs/screenshots/plugin.png" alt="The plugin set to the guitar range, waiting for a note" width="480">
 
@@ -130,5 +130,4 @@ opens a pull request for whatever is out of date.
 
 ## Licence
 
-GPL-3.0-or-later; see `COPYING`. nih-plug's VST3 bindings are GPLv3, so a VST3 build has to be
-GPL-compatible.
+GPL-3.0-or-later; see `COPYING`.
