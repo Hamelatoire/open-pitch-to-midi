@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pitch to MIDI: play a synth with your guitar or bass</title>
+  <meta name="description" content="A free, open-source plugin that turns a guitar or bass into a MIDI controller, in VST3 and CLAP formats for Windows, macOS and Linux.">
+  <meta property="og:title" content="Pitch to MIDI">
+  <meta property="og:description" content="A free, open-source plugin that turns a guitar or bass into a MIDI controller, in VST3 and CLAP formats for Windows, macOS and Linux.">
+  <meta property="og:image" content="screenshots/plugin.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="wrap top">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span>Pitch to MIDI</a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#download">Download</a>
+      <a href="https://github.com/Hamelatoire/open-pitch-to-midi">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <div>
+        <h1>Pitch to MIDI</h1>
+        <p class="lede">Play a synth with your guitar or bass. Put the plugin on your instrument's
+          track and the notes you play come out as MIDI, with velocity from how hard you pick and
+          pitch bend that follows your bends.</p>
+        <ul class="tags">
+          <li>VST3</li>
+          <li>CLAP</li>
+          <li>Windows</li>
+          <li>macOS</li>
+          <li>Linux</li>
+          <li>Free and open source (GPL)</li>
+        </ul>
+        <div class="actions">
+          <a class="button primary" href="#download">Download</a>
+          <a class="button" href="https://github.com/Hamelatoire/open-pitch-to-midi">Source on GitHub</a>
+        </div>
+      </div>
+      <figure class="shot">
+        <img src="screenshots/plugin.png" width="480" height="420"
+             alt="The plugin set to the guitar range, waiting for a note">
+        <figcaption>Set to the guitar range, waiting for a note</figcaption>
+      </figure>
+    </div>
+
+    <section id="features">
+      <div class="wrap">
+        <h2>What it does</h2>
+        <p class="sub">One note at a time, from a 5-string bass's low B up to the top of a guitar neck.</p>
+        <div class="grid">
+          <div class="card">
+            <h3>Choose your latency</h3>
+            <p>Pick the lowest note you'll play. Notes sound about 36&nbsp;ms after the pluck from a
+              guitar's low D, and 86&nbsp;ms from a bass's low B.</p>
+          </div>
+          <div class="card">
+            <h3>Plays like you play</h3>
+            <p>Starts a note on each pluck, changes it on hammer-ons and slides, and starts it again
+              when you pick the same note twice.</p>
+          </div>
+          <div class="card">
+            <h3>Velocity</h3>
+            <p>Follows how hard you play, with adjustable sensitivity, or the same for every note.</p>
+          </div>
+          <div class="card">
+            <h3>Pitch bend</h3>
+            <p>Optional pitch bend that follows your bends and vibrato, with a bend range to match
+              the synth.</p>
+          </div>
+          <div class="card">
+            <h3>Transpose and channel</h3>
+            <p>Shift notes by up to three octaves, and send on any of the 16 MIDI channels.</p>
+          </div>
+          <div class="card">
+            <h3>Free, for good</h3>
+            <p>Licensed GPL-3.0-or-later. Read it, build it, change it.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="formats">
+      <div class="wrap">
+        <h2>Hosts</h2>
+        <p class="sub">The plugin is an audio effect that sends MIDI, so your DAW has to route MIDI
+          out of an effect.</p>
+        <div class="grid">
+          <div class="card">
+            <h3>VST3 and CLAP</h3>
+            <p>In DAWs that route a plugin's MIDI output, such as Reaper and Bitwig: send it to a
+              synth track.</p>
+          </div>
+          <div class="card">
+            <h3>Standalone app</h3>
+            <p>For DAWs that don't, such as Ableton Live: run the standalone app into a virtual MIDI
+              port and turn that port on as a MIDI input. The app is built from the
+              <a href="https://github.com/Hamelatoire/open-pitch-to-midi#building">source</a>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="wrap">
+        <h2>Download</h2>
+        <p class="sub">Every download comes from the
+          <a href="https://github.com/Hamelatoire/open-pitch-to-midi/releases/latest">latest release on GitHub</a>.</p>
+
+        <!--
+          Each link with data-asset points at releases/latest/download/<asset>, so it works with
+          no script. download.js checks the latest release: if there isn't one, the links fall
+          back to the releases page; if there is, links to files it doesn't have are hidden, and
+          links with data-asset-pattern (file names that carry the version) are filled in.
+          A link with data-fallback stays, pointing at the latest release page, when the file
+          isn't found.
+        -->
+        <div class="grid">
+          <div class="card platform">
+            <h3>Windows <small>64-bit</small></h3>
+            <ul class="files">
+              <li>
+                <a data-asset-pattern="-windows-setup\.exe$" data-fallback
+                   href="https://github.com/Hamelatoire/open-pitch-to-midi/releases/latest">
+                  <strong>Installer</strong><span>Installs the VST3 and CLAP plugins</span></a>
+              </li>
+              <li>
+                <a data-asset="open-pitch-to-midi-plugins-windows.zip"
+                   href="https://github.com/Hamelatoire/open-pitch-to-midi/releases/latest/download/open-pitch-to-midi-plugins-windows.zip">
+                  <strong>VST3 and CLAP</strong><span>open-pitch-to-midi-plugins-windows.zip</span></a>
+              </li>
+            </ul>
+          </div>
+          <div class="card platform">
+            <h3>macOS <small>Apple Silicon and Intel</small></h3>
+            <ul class="files">
+              <li>
+                <a data-asset="open-pitch-to-midi-plugins-macos-universal.zip"
+                   href="https://github.com/Hamelatoire/open-pitch-to-midi/releases/latest/download/open-pitch-to-midi-plugins-macos-universal.zip">
+                  <strong>VST3 and CLAP</strong><span>open-pitch-to-midi-plugins-macos-universal.zip</span></a>
+              </li>
+            </ul>
+          </div>
+          <div class="card platform">
+            <h3>Linux <small>x86-64</small></h3>
+            <ul class="files">
+              <li>
+                <a data-asset="open-pitch-to-midi-plugins-linux.zip"
+                   href="https://github.com/Hamelatoire/open-pitch-to-midi/releases/latest/download/open-pitch-to-midi-plugins-linux.zip">
+                  <strong>VST3 and CLAP</strong><span>open-pitch-to-midi-plugins-linux.zip</span></a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <p class="release-note" id="release-note">Can't find your file? See
+          <a href="https://github.com/Hamelatoire/open-pitch-to-midi/releases">all releases</a>.</p>
+
+        <div class="install">
+          <h3>Installing the plugins</h3>
+          <p>On Windows, the installer puts the plugins in the right folders for you. Otherwise,
+            unzip and copy the <code>.vst3</code> and <code>.clap</code> bundles into your plugin
+            folders, then rescan plugins in your DAW.</p>
+          <table>
+            <thead>
+              <tr><th>System</th><th>VST3</th><th>CLAP</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Windows</td><td><code>C:\Program Files\Common Files\VST3</code></td><td><code>C:\Program Files\Common Files\CLAP</code></td></tr>
+              <tr><td>macOS</td><td><code>~/Library/Audio/Plug-Ins/VST3</code></td><td><code>~/Library/Audio/Plug-Ins/CLAP</code></td></tr>
+              <tr><td>Linux</td><td><code>~/.vst3</code></td><td><code>~/.clap</code></td></tr>
+            </tbody>
+          </table>
+          <p>The macOS builds aren't signed, so macOS blocks them at first. After copying them,
+            clear the quarantine flag with <code>xattr -dr com.apple.quarantine</code> on each
+            bundle.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      Pitch to MIDI is free software under the
+      <a href="https://github.com/Hamelatoire/open-pitch-to-midi/blob/main/COPYING">GPL-3.0-or-later</a>.
+      Source, issues and build instructions are on
+      <a href="https://github.com/Hamelatoire/open-pitch-to-midi">GitHub</a>.
+      VST is a trademark of Steinberg Media Technologies GmbH.
+    </div>
+  </footer>
+
+  <script src="download.js" defer></script>
+</body>
+</html>
