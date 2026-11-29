@@ -6,7 +6,7 @@
 //   doesn't have are hidden, except data-fallback ones, which go to its page.
 // - Anything else (offline, rate limited): the links are left as they are.
 (async () => {
-  const repo = "Hamelatoire/open-pitch-to-midi";
+  const repo = "hamelatoire-plugins/open-pitch-to-midi";
   const releases = `https://github.com/${repo}/releases`;
   const note = document.getElementById("release-note");
   const links = document.querySelectorAll("a[data-asset], a[data-asset-pattern]");
