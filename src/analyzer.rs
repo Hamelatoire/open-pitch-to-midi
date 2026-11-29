@@ -2,8 +2,8 @@
 
 use crate::pitch::{PitchDetector, MAX_FREQ};
 use crate::tracker::Reading;
-use nih_plug::prelude::Enum;
-use nih_plug::util;
+use nice_plug::prelude::Enum;
+use nice_plug::util;
 
 /// How often the pitch is measured. Often enough that waiting for the next analysis adds little
 /// to the frame's latency.
