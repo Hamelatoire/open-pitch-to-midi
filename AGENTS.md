@@ -16,7 +16,7 @@ Check changes to the editor or the MIDI output in a host that takes MIDI from an
 
 - **Real-time safe `process`:** the analyzer runs on the audio thread (ADR 0004). Allocate every buffer when the sample rate is set. `assert_process_allocs` fails debug builds that allocate in `process`, and the test `pushing_samples_never_allocates` checks the converter the same way. Add new per-sample work inside that test's loop.
 - **Note tracking is tuned by tests:** the thresholds in `src/tracker.rs` and `src/analyzer.rs` (ADR 0005) are checked against synthetic plucks in `src/converter.rs`. Run `cargo test --lib` after changing any of them.
-- **Saved identities are permanent:** hosts save the parameter `#[id]`s, the `Range` variant `#[id]`s, `CLAP_ID` and `VST3_CLASS_ID` in users' projects, and Windows keys the installer on its `AppId`. Renaming one breaks every saved session or install, so add new ones beside the old ones.
+- **Saved identities are permanent:** hosts save the parameter `#[id]`s, the `Range` variant `#[id]`s, `CLAP_ID` and `VST3_CLASS_ID` in users' projects, Windows keys the installer on its `AppId` and macOS the package on its identifiers (ADR 0011). Renaming one breaks every saved session or install, so add new ones beside the old ones.
 - **GPL-3.0-or-later:** the project's licence (ADR 0002). A new dependency needs a GPL-compatible licence.
 - **The detector is a copy:** `src/pitch.rs` came from Open Guitar Tuner (ADR 0001). A fix to it may belong in the tuner too.
 
